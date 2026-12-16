@@ -15,3 +15,10 @@ def test_numeric_setting_errors_name_the_variable(monkeypatch):
         config.number("TILE_SIZE", "1000")
     monkeypatch.setenv("MIN_BLUR", "4.5")
     assert config.number("MIN_BLUR", "45", float) == 4.5
+
+
+@pytest.mark.parametrize("raw,expected", [("true", True), ("TRUE", True), (" 1 ", True), ("yes", True),
+                                          ("on", True), ("false", False), ("0", False), ("", False)])
+def test_flags_accept_common_true_values(monkeypatch, raw, expected):
+    monkeypatch.setenv("SOME_FLAG", raw)
+    assert config.flag("SOME_FLAG") is expected

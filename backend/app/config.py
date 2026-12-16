@@ -23,7 +23,8 @@ def csv_list(name: str, default: str) -> list[str]:
 
 
 def flag(name: str, default: bool = False) -> bool:
-    return os.getenv(name, str(default)).lower() == "true"
+    """true/1/yes/on (any case) mean True; everything else means False."""
+    return os.getenv(name, str(default)).strip().lower() in {"true", "1", "yes", "on"}
 
 
 @dataclass(frozen=True)
