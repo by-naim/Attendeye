@@ -36,3 +36,18 @@ This is an implementation review, not an independent penetration test. The proje
 ## Operational review before demonstration
 
 Run the tests on both intended platforms, inspect the active liveness backend, verify camera permissions/pose direction and exercise the UI end-to-end. Review current dependency advisories and update compatible pinned packages before any exposure beyond the localhost demo. Verify that the final submission contains no `.env`, real dataset, database, private crop, generated sensitive result or model binary. Keep only the code and public documentation in the project archive.
+
+
+## December 2026 review
+
+| Finding | Risk | Status |
+| --- | --- | --- |
+| Behind nginx all clients shared one IP, so login and registration limits were global | Lockout of a whole class; weak per-attacker limit | Fixed (`FORWARDED_ALLOW_IPS`, nginx sets `X-Forwarded-For` to `$remote_addr`) |
+| No per-account limit on failed logins | Distributed password guessing | Fixed (20 per 15 min, unknown emails treated the same) |
+| Corrupted bcrypt hash produced 422 | Account enumeration | Fixed (401 `INVALID_CREDENTIALS`) |
+| CSV cells starting with tab or CR not escaped | Formula injection in some spreadsheet apps | Fixed |
+| `CORS_ORIGINS` items with spaces never matched | Misconfiguration, silent | Fixed |
+| Weak email check (`a@`) | Unusable accounts | Fixed |
+
+Not changed: uploads still trust the declared image type for the first check; the decoder rejects
+non-images later. A signature check would need many existing tests to send real image headers.
