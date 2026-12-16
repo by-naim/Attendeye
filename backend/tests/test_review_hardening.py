@@ -75,3 +75,15 @@ def test_csv_cells_that_start_a_formula_are_escaped(cell):
 def test_csv_plain_values_are_untouched():
     from app.services.reports import safe_cell
     assert safe_cell("Rahim") == "Rahim" and safe_cell(42) == 42 and safe_cell("") == ""
+
+
+def _teacher_headers(accounts):
+    return _auth(accounts["teacher"])
+
+
+def test_course_report_is_sorted_by_student_name(client, accounts, db):
+    accounts["student"].name, accounts["other"].name = "Zara", "Abir"
+    db.commit()
+    r = client.get(f"/reports/course/{accounts['section'].id}?format=csv", headers=_teacher_headers(accounts))
+    lines = r.content.decode("utf-8-sig").splitlines()
+    assert [line.split(",")[0] for line in lines[1:]] == ["Abir", "Zara"]
