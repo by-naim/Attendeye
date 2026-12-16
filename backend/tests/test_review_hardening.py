@@ -145,3 +145,19 @@ def test_registration_rate_limit(client):
 def test_login_email_is_case_insensitive(client, accounts):
     r = client.post("/auth/login", json={"email": "  Student@Example.INVALID ", "password": "Testing12345!"})
     assert r.status_code == 200 and r.json()["user"]["role"] == "student"
+
+
+def test_biometric_encryption_rejects_bad_vectors():
+    import numpy as np
+    from cryptography.fernet import Fernet, InvalidToken
+    from app.security import decrypt_vector, encrypt_vector
+    good = np.ones(512, dtype=np.float32)
+    assert np.array_equal(decrypt_vector(encrypt_vector(good)), good)
+    with pytest.raises(ValueError):
+        encrypt_vector(np.ones(128))
+    bad = good.copy(); bad[0] = np.nan
+    with pytest.raises(ValueError):
+        encrypt_vector(bad)
+    other_key = Fernet(Fernet.generate_key()).encrypt(good.tobytes())
+    with pytest.raises(InvalidToken):
+        decrypt_vector(other_key)
