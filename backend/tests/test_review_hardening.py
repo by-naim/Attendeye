@@ -31,3 +31,18 @@ def test_corrupted_password_hash_is_a_failed_login(client, accounts, db):
     db.commit()
     r = client.post("/auth/login", json={"email": "student@example.invalid", "password": "Testing12345!"})
     assert r.status_code == 401 and r.json()["detail"]["code"] == "INVALID_CREDENTIALS"
+
+
+def test_failed_logins_are_limited_per_account(client, accounts):
+    from app.routers import auth
+    for i in range(auth.ACCOUNT_LIMIT):
+        with auth._lock:
+            auth._attempts.clear()  # pretend each guess comes from a new IP
+        r = client.post("/auth/login", json={"email": "student@example.invalid", "password": f"wrong-{i}"})
+        assert r.status_code == 401
+    with auth._lock:
+        auth._attempts.clear()
+    blocked = client.post("/auth/login", json={"email": "student@example.invalid", "password": "Testing12345!"})
+    assert blocked.status_code == 429
+    other = client.post("/auth/login", json={"email": "other@example.invalid", "password": "Testing12345!"})
+    assert other.status_code == 200
