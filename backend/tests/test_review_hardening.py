@@ -110,3 +110,10 @@ def test_empty_upload_is_rejected_clearly():
     with pytest.raises(HTTPException) as info:
         read_image(empty)
     assert info.value.status_code == 422 and "empty" in info.value.detail
+
+
+def test_security_headers_on_every_response(client):
+    r = client.get("/health")
+    assert r.headers["X-Content-Type-Options"] == "nosniff"
+    assert r.headers["Cache-Control"] == "no-store"
+    assert r.headers["Referrer-Policy"] == "no-referrer"
