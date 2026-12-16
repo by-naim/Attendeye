@@ -242,6 +242,19 @@ cd backend
 
 This verifies and appends the `room` column to `sections` and `class_sessions` while retaining all existing records, credentials, enrolments, and biometrics.
 
+## Review fixes (December 2026)
+
+| Area | Problem | Fix |
+| --- | --- | --- |
+| Docker | Every request seemed to come from nginx, so the whole class shared one login limit | `FORWARDED_ALLOW_IPS`, nginx overwrites `X-Forwarded-For` |
+| Auth | Only a per-IP limit; guesses from many IPs were never slowed | 20 failed logins per account per 15 min |
+| Auth | A corrupted password hash returned 422, revealing the account | Treated as a failed login (401) |
+| API | 403 and 429 errors were plain strings | `{code, message}` like the 401s |
+| Config | `CORS_ORIGINS="a, b"` silently blocked `b`; number typos crashed without a name; `1`/`yes` flags read as false; impossible limits accepted | Trimmed lists, named errors, common true words, startup checks |
+| Reports | Leading tab/CR not escaped in CSV; rows in database order; one query per student | Escaped; sorted by name; one joined query |
+| Input | `student@` accepted as an email; empty image files reached the decoder | Domain check; clear 422 |
+| Ops | No HEAD on `/health`; pytest in the production image; one large JS bundle | HEAD; dev requirements; vendor chunks |
+
 ## Known Limitations
 
 - **Browser Webcam Attestation:** Web browsers grant access to standard video streams via `getUserMedia()`. The system checks active liveness (motion challenges) and passive texture/moire characteristics, but cannot cryptographically attest against hardware-emulated virtual cameras at the OS level.
