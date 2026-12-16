@@ -169,3 +169,15 @@ def test_recognition_settings_must_be_ordered():
     SettingsIn(t_low=.3, t_high=.5)
     with pytest.raises(ValidationError):
         SettingsIn(t_low=.6, t_high=.5)
+
+
+def test_session_times_need_an_offset_and_a_sane_length():
+    from pydantic import ValidationError
+    from app.schemas import SessionIn
+    ok = SessionIn(section_id=1, starts_at="2026-12-16T09:00:00+06:00", ends_at="2026-12-16T10:00:00+06:00")
+    assert ok.starts_at.hour == 3  # stored as naive UTC
+    for start, end in (("2026-12-16T09:00:00", "2026-12-16T10:00:00"),
+                       ("2026-12-16T09:00:00+06:00", "2026-12-16T08:00:00+06:00"),
+                       ("2026-12-16T09:00:00+06:00", "2026-12-16T22:00:00+06:00")):
+        with pytest.raises(ValidationError):
+            SessionIn(section_id=1, starts_at=start, ends_at=end)
