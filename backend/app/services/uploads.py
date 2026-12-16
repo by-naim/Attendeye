@@ -8,4 +8,6 @@ def read_image(file: UploadFile) -> bytes:
     data = file.file.read(settings.max_upload + 1)
     if len(data) > settings.max_upload:
         raise HTTPException(413, "Image exceeds size limit")
+    if not data:
+        raise HTTPException(422, "Image file is empty")
     return data

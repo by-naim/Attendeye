@@ -99,3 +99,14 @@ def test_invalid_emails_are_rejected(email):
 def test_valid_email_is_lowercased():
     from app.schemas import valid_email
     assert valid_email("Feroz@PUB.edu.bd") == "feroz@pub.edu.bd"
+
+
+def test_empty_upload_is_rejected_clearly():
+    import io
+    from fastapi import HTTPException, UploadFile
+    from starlette.datastructures import Headers
+    from app.services.uploads import read_image
+    empty = UploadFile(io.BytesIO(b""), headers=Headers({"content-type": "image/png"}))
+    with pytest.raises(HTTPException) as info:
+        read_image(empty)
+    assert info.value.status_code == 422 and "empty" in info.value.detail
