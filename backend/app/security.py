@@ -18,7 +18,14 @@ def hash_password(password: str) -> str:
 
 def verify_password(password: str, encoded: str) -> bool:
     raw = password.encode()
-    return len(raw) <= 72 and bcrypt.checkpw(raw, encoded.encode())
+    if len(raw) > 72:
+        return False
+    try:
+        return bcrypt.checkpw(raw, encoded.encode())
+    except ValueError:
+        # A corrupted or non-bcrypt hash must read as a failed login, not a 422 that
+        # reveals the account exists.
+        return False
 
 
 def auth_error(status_code: int, code: str, message: str) -> HTTPException:

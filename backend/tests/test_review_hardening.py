@@ -22,3 +22,12 @@ def test_numeric_setting_errors_name_the_variable(monkeypatch):
 def test_flags_accept_common_true_values(monkeypatch, raw, expected):
     monkeypatch.setenv("SOME_FLAG", raw)
     assert config.flag("SOME_FLAG") is expected
+
+
+def test_corrupted_password_hash_is_a_failed_login(client, accounts, db):
+    from app.security import verify_password
+    assert verify_password("Testing12345!", "not-a-bcrypt-hash") is False
+    accounts["student"].password_hash = "plain-text-from-an-old-import"
+    db.commit()
+    r = client.post("/auth/login", json={"email": "student@example.invalid", "password": "Testing12345!"})
+    assert r.status_code == 401 and r.json()["detail"]["code"] == "INVALID_CREDENTIALS"
