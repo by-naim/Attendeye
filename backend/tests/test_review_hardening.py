@@ -87,3 +87,15 @@ def test_course_report_is_sorted_by_student_name(client, accounts, db):
     r = client.get(f"/reports/course/{accounts['section'].id}?format=csv", headers=_teacher_headers(accounts))
     lines = r.content.decode("utf-8-sig").splitlines()
     assert [line.split(",")[0] for line in lines[1:]] == ["Abir", "Zara"]
+
+
+@pytest.mark.parametrize("email", ["x@", "@x.com", "no-at-sign", "a@b", "a b@x.com", "a@.com."])
+def test_invalid_emails_are_rejected(email):
+    from app.schemas import valid_email
+    with pytest.raises(ValueError):
+        valid_email(email)
+
+
+def test_valid_email_is_lowercased():
+    from app.schemas import valid_email
+    assert valid_email("Feroz@PUB.edu.bd") == "feroz@pub.edu.bd"
