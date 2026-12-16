@@ -161,3 +161,11 @@ def test_biometric_encryption_rejects_bad_vectors():
     other_key = Fernet(Fernet.generate_key()).encrypt(good.tobytes())
     with pytest.raises(InvalidToken):
         decrypt_vector(other_key)
+
+
+def test_recognition_settings_must_be_ordered():
+    from pydantic import ValidationError
+    from app.schemas import SettingsIn
+    SettingsIn(t_low=.3, t_high=.5)
+    with pytest.raises(ValidationError):
+        SettingsIn(t_low=.6, t_high=.5)
