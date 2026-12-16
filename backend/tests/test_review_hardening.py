@@ -201,3 +201,10 @@ def test_upload_limit_cannot_exceed_request_limit():
     _config().validate()
     with pytest.raises(RuntimeError, match="MAX_UPLOAD_MB"):
         _config(max_upload=100 * 1024 * 1024, max_request=10 * 1024 * 1024).validate()
+
+
+def test_liveness_and_face_size_settings_are_checked():
+    with pytest.raises(RuntimeError, match="MINIFAS_THRESHOLD"):
+        _config(minifas_threshold=80).validate()
+    with pytest.raises(RuntimeError, match="MIN_FACE_SIZE"):
+        _config(min_face_size=0).validate()

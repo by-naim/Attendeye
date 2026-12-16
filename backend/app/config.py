@@ -74,6 +74,11 @@ class Config:
             raise RuntimeError("Invalid detector tile settings")
         if not 1 <= self.jwt_minutes <= 1440:
             raise RuntimeError("JWT_MINUTES must be 1..1440")
+        for name, value in (("MINIFAS_THRESHOLD", self.minifas_threshold),):
+            if not 0 < value < 1:
+                raise RuntimeError(f"{name} must be between 0 and 1")
+        if self.min_face_size < 1 or self.passive_min_size < 1:
+            raise RuntimeError("MIN_FACE_SIZE and PASSIVE_MIN_SIZE must be positive")
         if self.max_upload > self.max_request:
             raise RuntimeError("MAX_UPLOAD_MB must not be larger than MAX_REQUEST_MB")
 
