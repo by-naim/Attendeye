@@ -220,6 +220,17 @@ npm run build
   lets uvicorn read the real client IP, and nginx overwrites `X-Forwarded-For` so it cannot be
   spoofed. Keep the backend port unpublished when using `*`.
 
+## Error codes
+
+Errors that the UI acts on carry `detail: {code, message}` and an `X-Error-Code` header.
+
+| Status | Code | Meaning |
+| --- | --- | --- |
+| 401 | `AUTH_REQUIRED`, `INVALID_ACCESS_TOKEN`, `ACCESS_TOKEN_EXPIRED`, `ACCOUNT_UNAVAILABLE` | Sign in again |
+| 401 | `QR_EXPIRED`, `TICKET_EXPIRED`, `CHALLENGE_EXPIRED` | Scan or start again |
+| 403 | `ACCOUNT_PENDING`, `ACCOUNT_REJECTED`, `ROLE_NOT_PERMITTED`, `WRONG_PORTAL` | Not allowed for this account |
+| 429 | `RATE_LIMITED` | Wait for `Retry-After` seconds |
+
 ## Database Migrations
 
 When upgrading an existing database without dropping tables, run the non-destructive migration script:
