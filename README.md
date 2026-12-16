@@ -212,6 +212,14 @@ npm run build
 - `npm test`: 14 tests passing (100% pass rate covering portal route resolution, session isolation, error code handling, and account statuses).
 - `npm run build`: Vite production build generates optimized static bundle with zero errors.
 
+## Login protection behind a proxy
+
+- Login is limited to 10 attempts per minute per client IP, and to 20 failed logins per account
+  per 15 minutes from any IP. Registration is limited to 10 per IP per 10 minutes.
+- In Docker the backend only sees nginx, so `FORWARDED_ALLOW_IPS=*` (set in `docker-compose.yml`)
+  lets uvicorn read the real client IP, and nginx overwrites `X-Forwarded-For` so it cannot be
+  spoofed. Keep the backend port unpublished when using `*`.
+
 ## Database Migrations
 
 When upgrading an existing database without dropping tables, run the non-destructive migration script:
