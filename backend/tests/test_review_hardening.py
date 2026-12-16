@@ -228,3 +228,12 @@ def test_rate_limit_answers_carry_a_code(client, accounts):
     r = client.post("/auth/login", json={"email": "student@example.invalid", "password": "bad"})
     assert r.status_code == 429 and r.json()["detail"]["code"] == "RATE_LIMITED"
     assert r.headers["Retry-After"] == "60"
+
+
+def test_successful_logins_do_not_count_toward_the_account_limit(client, accounts):
+    from app.routers import auth
+    for _ in range(auth.ACCOUNT_LIMIT + 2):
+        with auth._lock:
+            auth._attempts.clear()
+        assert client.post("/auth/login", json={"email": "student@example.invalid",
+                                                "password": "Testing12345!"}).status_code == 200
