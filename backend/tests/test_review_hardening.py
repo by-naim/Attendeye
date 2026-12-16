@@ -121,3 +121,14 @@ def test_security_headers_on_every_response(client):
 
 def test_unknown_host_header_is_rejected(client):
     assert client.get("/health", headers={"Host": "evil.example"}).status_code == 400
+
+
+def test_request_body_over_limit_gets_413(client, monkeypatch):
+    from app.main import settings as live
+    monkeypatch.setattr(type(live), "max_request", 1024, raising=False)
+    object.__setattr__(live, "max_request", 1024)
+    try:
+        r = client.post("/auth/login", content=b"x" * 2048, headers={"Content-Type": "application/json"})
+        assert r.status_code == 413
+    finally:
+        object.__setattr__(live, "max_request", 66 * 1024 * 1024)
