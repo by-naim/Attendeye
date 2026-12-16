@@ -2,7 +2,7 @@
 
 A complete-source university attendance application featuring consent-based face recognition, teacher review workflows, Fernet-encrypted biometrics, rotating QR + active liveness check-in, institutional administrative setup, and analytics. Designed for CPU-only operation on Linux and Windows.
 
-**Release Status:** Stabilized Release Candidate. All 80 backend automated tests and 14 frontend tests pass. Frontend production builds cleanly. Feature freeze is complete in preparation for containerization.
+**Release Status:** Stabilized Release Candidate. All 125 backend automated tests and 18 frontend tests pass. Frontend production builds cleanly. Feature freeze is complete in preparation for containerization.
 
 ## What's included
 
