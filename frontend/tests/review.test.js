@@ -18,4 +18,6 @@ test('retryHint turns Retry-After into words', () => {
   assert.equal(retryHint({ response: { status: 429, headers: { 'retry-after': '60' } } }), 'Try again in 60 seconds.');
   assert.equal(retryHint({ response: { status: 429, headers: { 'retry-after': '900' } } }), 'Try again in 15 minutes.');
   assert.equal(retryHint({ response: { status: 401, headers: {} } }), '');
+  assert.equal(retryHint({ response: { status: 429, headers: { 'retry-after': 'soon' } } }), '');
+  assert.equal(retryHint({}), '');
 });
