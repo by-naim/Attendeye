@@ -33,10 +33,11 @@ def roles(*allowed: str):
     def guard(user: Current) -> User:
         user_status = getattr(user, "status", "approved")
         if user_status != "approved":
-            raise auth_error(403, f"ACCOUNT_{user_status.upper()}",
-                             f"Account is {user_status}. Access to protected features is restricted.")
+            # Code in the body only: X-Error-Code is reserved for auth failures (see client.js).
+            raise HTTPException(403, {"code": f"ACCOUNT_{user_status.upper()}",
+                                      "message": f"Account is {user_status}. Access to protected features is restricted."})
         if user.role not in allowed:
-            raise auth_error(403, "ROLE_NOT_PERMITTED", "Role not permitted")
+            raise HTTPException(403, {"code": "ROLE_NOT_PERMITTED", "message": "Role not permitted"})
         return user
     return guard
 

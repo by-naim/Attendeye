@@ -222,7 +222,8 @@ npm run build
 
 ## Error codes
 
-Errors that the UI acts on carry `detail: {code, message}` and an `X-Error-Code` header.
+Errors that the UI acts on carry `detail: {code, message}`. Only the 401 auth failures also send an
+`X-Error-Code` header, which the frontend uses to decide when to sign the user out.
 
 | Status | Code | Meaning |
 | --- | --- | --- |

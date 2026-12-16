@@ -28,7 +28,7 @@ def rate_limit(ip: str) -> None:
                 del _attempts[key]
         if len(_attempts[ip]) >= 10:
             raise HTTPException(429, {"code": "RATE_LIMITED", "message": "Too many attempts. Wait one minute."},
-                                headers={"Retry-After": "60", "X-Error-Code": "RATE_LIMITED"})
+                                headers={"Retry-After": "60"})
         _attempts[ip].append(stamp)
 
 
@@ -42,7 +42,7 @@ def reg_rate_limit(ip: str) -> None:
                 del _reg_attempts[key]
         if len(_reg_attempts[ip]) >= 10:
             raise HTTPException(429, {"code": "RATE_LIMITED", "message": "Too many registration attempts. Please wait 10 minutes."},
-                                headers={"Retry-After": "600", "X-Error-Code": "RATE_LIMITED"})
+                                headers={"Retry-After": "600"})
         _reg_attempts[ip].append(stamp)
 
 
@@ -55,7 +55,7 @@ def account_limit(email: str, failed: bool) -> None:
             window.popleft()
         if len(window) >= ACCOUNT_LIMIT:
             raise HTTPException(429, {"code": "RATE_LIMITED", "message": "Too many failed logins for this account. Wait 15 minutes."},
-                                headers={"Retry-After": "900", "X-Error-Code": "RATE_LIMITED"})
+                                headers={"Retry-After": "900"})
         if failed:
             window.append(stamp)
         elif not window:
