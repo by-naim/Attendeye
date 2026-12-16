@@ -8,6 +8,11 @@ from cryptography.fernet import Fernet
 load_dotenv()
 
 
+def csv_list(name: str, default: str) -> list[str]:
+    """Comma-separated setting; spaces around items and empty items are ignored."""
+    return [item.strip() for item in os.getenv(name, default).split(",") if item.strip()]
+
+
 def flag(name: str, default: bool = False) -> bool:
     return os.getenv(name, str(default)).lower() == "true"
 
@@ -18,9 +23,10 @@ class Config:
     jwt_secret: str = os.getenv("JWT_SECRET", "")
     fernet_key: str = os.getenv("FERNET_KEY", "")
     jwt_minutes: int = int(os.getenv("JWT_MINUTES", "60"))
-    cors_origins: list[str] = field(default_factory=lambda: os.getenv(
-        "CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173").split(","))
-    allowed_hosts: list[str] = field(default_factory=lambda: os.getenv("ALLOWED_HOSTS", "localhost,127.0.0.1,testserver").split(","))
+    cors_origins: list[str] = field(default_factory=lambda: csv_list(
+        "CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173"))
+    allowed_hosts: list[str] = field(default_factory=lambda: csv_list(
+        "ALLOWED_HOSTS", "localhost,127.0.0.1,testserver"))
     face_model: str = os.getenv("FACE_MODEL", "buffalo_l")
     model_root: str = os.getenv("MODEL_ROOT", "./models/insightface")
     det_size: int = int(os.getenv("DET_SIZE", "640"))
