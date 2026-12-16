@@ -46,3 +46,15 @@ def test_failed_logins_are_limited_per_account(client, accounts):
     assert blocked.status_code == 429
     other = client.post("/auth/login", json={"email": "other@example.invalid", "password": "Testing12345!"})
     assert other.status_code == 200
+
+
+def _auth(user):
+    from app.security import token
+    return {"Authorization": "Bearer " + token({"sub": str(user.id)}, "access", 300)}
+
+
+def test_forbidden_answers_carry_a_code(client, accounts):
+    r = client.get("/users", headers=_auth(accounts["student"]))
+    assert r.status_code == 403
+    assert r.json()["detail"] == {"code": "ROLE_NOT_PERMITTED", "message": "Role not permitted"}
+    assert r.headers["X-Error-Code"] == "ROLE_NOT_PERMITTED"
