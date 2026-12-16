@@ -140,6 +140,13 @@ export function errorText(error) {
   return typeof detail === 'string' ? detail : error?.message || 'Operation failed';
 }
 
+export function retryHint(error) {
+  // 429 answers include Retry-After (seconds); turn it into a short human hint.
+  const seconds = Number(error?.response?.headers?.['retry-after']);
+  if (error?.response?.status !== 429 || !Number.isFinite(seconds) || seconds <= 0) return '';
+  return seconds >= 120 ? `Try again in ${Math.ceil(seconds / 60)} minutes.` : `Try again in ${seconds} seconds.`;
+}
+
 export async function download(url, filename) {
   const { data } = await api.get(url, { responseType: 'blob' });
   const href = URL.createObjectURL(data);

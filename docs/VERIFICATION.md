@@ -27,3 +27,12 @@ Not performed (explicitly NOT RUN):
 - Deployment, git push, or live network validation.
 
 All supplied unit and integration tests are ready for local execution by the user using the documented commands.
+
+
+## Review hardening tests
+
+`backend/tests/test_review_hardening.py` covers settings parsing and startup checks, the
+per-account login limit, structured 403/429 codes, corrupted hashes, CSV escaping and report
+order, email validation, empty uploads, security headers, trusted hosts, the body limit and
+biometric vector encryption. `frontend/tests/review.test.js` covers `errorText`, `isAuthFailure`
+for the new codes and `retryHint`.

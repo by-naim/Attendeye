@@ -124,7 +124,8 @@ def test_pending_user_access_restrictions(client, accounts):
     # 3. Protected student features are BLOCKED (403)
     att_res = client.get("/attendance/me", headers=auth_headers)
     assert att_res.status_code == 403
-    assert "Account is pending" in att_res.json()["detail"]
+    assert att_res.json()["detail"]["code"] == "ACCOUNT_PENDING"
+    assert "Account is pending" in att_res.json()["detail"]["message"]
 
 
 def test_admin_approval_lifecycle(client, accounts):

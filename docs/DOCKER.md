@@ -320,3 +320,11 @@ sudo docker compose up -d
 ### 11.4 WSL2 File Permission Anomalies
 - On Windows WSL2, mounting Windows host directories (`/mnt/c/...`) can cause Linux permission collisions. Keep the repository inside the WSL2 Linux filesystem (e.g. `/home/user/Attendeye`).
 - Docker named volumes (`attendeye-data`, `attendeye-private`) reside natively in the Docker ext4 virtual disk, ensuring optimal I/O throughput and standard Linux POSIX permissions.
+
+
+## Client IP and rate limits
+
+uvicorn trusts `X-Forwarded-For` only from addresses in `FORWARDED_ALLOW_IPS`. Compose sets it to
+`*` because the backend has no published port and nginx is its only client. nginx replaces any
+`X-Forwarded-For` the browser sends with the address it saw. If you ever publish port 8000, set
+`FORWARDED_ALLOW_IPS` to the nginx container address instead of `*`.

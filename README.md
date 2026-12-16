@@ -2,7 +2,7 @@
 
 A complete-source university attendance application featuring consent-based face recognition, teacher review workflows, Fernet-encrypted biometrics, rotating QR + active liveness check-in, institutional administrative setup, and analytics. Designed for CPU-only operation on Linux and Windows.
 
-**Release Status:** Stabilized Release Candidate. All 80 backend automated tests and 14 frontend tests pass. Frontend production builds cleanly. Feature freeze is complete in preparation for containerization.
+**Release Status:** Stabilized Release Candidate. All 125 backend automated tests and 18 frontend tests pass. Frontend production builds cleanly. Feature freeze is complete in preparation for containerization.
 
 ## What's included
 
@@ -212,6 +212,26 @@ npm run build
 - `npm test`: 14 tests passing (100% pass rate covering portal route resolution, session isolation, error code handling, and account statuses).
 - `npm run build`: Vite production build generates optimized static bundle with zero errors.
 
+## Login protection behind a proxy
+
+- Login is limited to 10 attempts per minute per client IP, and to 20 failed logins per account
+  per 15 minutes from any IP. Registration is limited to 10 per IP per 10 minutes.
+- In Docker the backend only sees nginx, so `FORWARDED_ALLOW_IPS=*` (set in `docker-compose.yml`)
+  lets uvicorn read the real client IP, and nginx overwrites `X-Forwarded-For` so it cannot be
+  spoofed. Keep the backend port unpublished when using `*`.
+
+## Error codes
+
+Errors that the UI acts on carry `detail: {code, message}`. Only the 401 auth failures also send an
+`X-Error-Code` header, which the frontend uses to decide when to sign the user out.
+
+| Status | Code | Meaning |
+| --- | --- | --- |
+| 401 | `AUTH_REQUIRED`, `INVALID_ACCESS_TOKEN`, `ACCESS_TOKEN_EXPIRED`, `ACCOUNT_UNAVAILABLE` | Sign in again |
+| 401 | `QR_EXPIRED`, `TICKET_EXPIRED`, `CHALLENGE_EXPIRED` | Scan or start again |
+| 403 | `ACCOUNT_PENDING`, `ACCOUNT_REJECTED`, `ROLE_NOT_PERMITTED`, `WRONG_PORTAL` | Not allowed for this account |
+| 429 | `RATE_LIMITED` | Wait for `Retry-After` seconds |
+
 ## Database Migrations
 
 When upgrading an existing database without dropping tables, run the non-destructive migration script:
@@ -222,6 +242,29 @@ cd backend
 ```
 
 This verifies and appends the `room` column to `sections` and `class_sessions` while retaining all existing records, credentials, enrolments, and biometrics.
+
+## Review fixes (December 2026)
+
+| Area | Problem | Fix |
+| --- | --- | --- |
+| Docker | Every request seemed to come from nginx, so the whole class shared one login limit | `FORWARDED_ALLOW_IPS`, nginx overwrites `X-Forwarded-For` |
+| Auth | Only a per-IP limit; guesses from many IPs were never slowed | 20 failed logins per account per 15 min |
+| Auth | A corrupted password hash returned 422, revealing the account | Treated as a failed login (401) |
+| API | 403 and 429 errors were plain strings | `{code, message}` like the 401s |
+| Config | `CORS_ORIGINS="a, b"` silently blocked `b`; number typos crashed without a name; `1`/`yes` flags read as false; impossible limits accepted | Trimmed lists, named errors, common true words, startup checks |
+| Reports | Leading tab/CR not escaped in CSV; rows in database order; one query per student | Escaped; sorted by name; one joined query |
+| Input | `student@` accepted as an email; empty image files reached the decoder | Domain check; clear 422 |
+| Ops | No HEAD on `/health`; pytest in the production image; one large JS bundle | HEAD; dev requirements; vendor chunks |
+
+### Running the tests
+
+```bash
+cd backend && python -m pip install -r requirements-dev.txt && python -m pytest
+cd ../frontend && npm ci && npm test && npm run build
+```
+
+New checks for the review fixes live in `backend/tests/test_review_hardening.py` and
+`frontend/tests/review.test.js`.
 
 ## Known Limitations
 

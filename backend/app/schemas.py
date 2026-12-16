@@ -3,6 +3,14 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 
+def valid_email(value: str) -> str:
+    """Light check: one @, a non-empty local part and a domain with a dot, no spaces."""
+    local, at, domain = value.rpartition("@")
+    if not at or not local or "." not in domain.strip(".") or any(c.isspace() for c in value):
+        raise ValueError("Invalid email")
+    return value.lower()
+
+
 class Input(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
 
@@ -27,9 +35,7 @@ class UserIn(Input):
     @field_validator("email")
     @classmethod
     def email_valid(cls, value: str) -> str:
-        if "@" not in value or value.startswith("@"):
-            raise ValueError("Invalid email")
-        return value.lower()
+        return valid_email(value)
 
 
 class StudentRegisterIn(Input):
@@ -43,9 +49,7 @@ class StudentRegisterIn(Input):
     @field_validator("email")
     @classmethod
     def email_valid(cls, value: str) -> str:
-        if "@" not in value or value.startswith("@"):
-            raise ValueError("Invalid email")
-        return value.lower()
+        return valid_email(value)
 
 
 class TeacherRegisterIn(Input):
@@ -58,9 +62,7 @@ class TeacherRegisterIn(Input):
     @field_validator("email")
     @classmethod
     def email_valid(cls, value: str) -> str:
-        if "@" not in value or value.startswith("@"):
-            raise ValueError("Invalid email")
-        return value.lower()
+        return valid_email(value)
 
 
 class ApprovalIn(Input):

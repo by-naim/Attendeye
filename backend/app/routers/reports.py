@@ -13,7 +13,9 @@ def course_report(section_id: int, db: DB, teacher: Teacher, format: str = "csv"
     section = section_access(db, teacher, section_id)
     course = db.get(Course, section.course_id)
     rows = []
-    for user in db.scalars(select(User).join(Enrolment, Enrolment.student_id == User.id).where(Enrolment.section_id == section_id)):
+    students = select(User).join(Enrolment, Enrolment.student_id == User.id).where(
+        Enrolment.section_id == section_id).order_by(User.name, User.id)
+    for user in db.scalars(students):
         rows.append({"Student": user.name, "Code": user.student_code or "", **section_percentage(db, user.id, section_id)})
     return export(rows, format, f"section-{section_id}", f"{course.code} / {section.name} Attendance")
 
@@ -21,7 +23,10 @@ def course_report(section_id: int, db: DB, teacher: Teacher, format: str = "csv"
 @router.get("/date/{session_id}")
 def date_report(session_id: int, db: DB, teacher: Teacher, format: str = "csv"):
     session = session_access(db, teacher, session_id)
-    rows = [{"Student": db.get(User, r.student_id).name, "Status": r.status, "Source": r.source,
+    # One joined query instead of one extra lookup per student, sorted by name.
+    records = db.execute(select(AttendanceRecord, User.name).join(User, User.id == AttendanceRecord.student_id)
+                         .where(AttendanceRecord.session_id == session_id).order_by(User.name, User.id))
+    rows = [{"Student": name, "Status": r.status, "Source": r.source,
              "Confidence": r.confidence if r.confidence is not None else "", "DEMO": session.is_demo}
-            for r in db.scalars(select(AttendanceRecord).where(AttendanceRecord.session_id == session_id))]
+            for r, name in records]
     return export(rows, format, f"session-{session_id}", f"{'DEMO — ' if session.is_demo else ''}Session {session_id}")

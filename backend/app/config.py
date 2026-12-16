@@ -8,8 +8,23 @@ from cryptography.fernet import Fernet
 load_dotenv()
 
 
+def number(name: str, default: str, kind=int):
+    """Read a numeric setting and name the variable when it is not a number."""
+    raw = os.getenv(name, default)
+    try:
+        return kind(raw)
+    except ValueError:
+        raise RuntimeError(f"{name} must be a {kind.__name__}, got {raw!r}") from None
+
+
+def csv_list(name: str, default: str) -> list[str]:
+    """Comma-separated setting; spaces around items and empty items are ignored."""
+    return [item.strip() for item in os.getenv(name, default).split(",") if item.strip()]
+
+
 def flag(name: str, default: bool = False) -> bool:
-    return os.getenv(name, str(default)).lower() == "true"
+    """true/1/yes/on (any case) mean True; everything else means False."""
+    return os.getenv(name, str(default)).strip().lower() in {"true", "1", "yes", "on"}
 
 
 @dataclass(frozen=True)
@@ -17,28 +32,29 @@ class Config:
     database_url: str = os.getenv("DATABASE_URL", "sqlite:///./attendeye.db")
     jwt_secret: str = os.getenv("JWT_SECRET", "")
     fernet_key: str = os.getenv("FERNET_KEY", "")
-    jwt_minutes: int = int(os.getenv("JWT_MINUTES", "60"))
-    cors_origins: list[str] = field(default_factory=lambda: os.getenv(
-        "CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173").split(","))
-    allowed_hosts: list[str] = field(default_factory=lambda: os.getenv("ALLOWED_HOSTS", "localhost,127.0.0.1,testserver").split(","))
+    jwt_minutes: int = number("JWT_MINUTES", "60")
+    cors_origins: list[str] = field(default_factory=lambda: csv_list(
+        "CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173"))
+    allowed_hosts: list[str] = field(default_factory=lambda: csv_list(
+        "ALLOWED_HOSTS", "localhost,127.0.0.1,testserver"))
     face_model: str = os.getenv("FACE_MODEL", "buffalo_l")
     model_root: str = os.getenv("MODEL_ROOT", "./models/insightface")
-    det_size: int = int(os.getenv("DET_SIZE", "640"))
-    min_face_size: int = int(os.getenv("MIN_FACE_SIZE", "60"))
-    min_blur: float = float(os.getenv("MIN_BLUR", "45"))
-    min_brightness: float = float(os.getenv("MIN_BRIGHTNESS", "35"))
-    max_pose: float = float(os.getenv("MAX_POSE", "48"))
+    det_size: int = number("DET_SIZE", "640")
+    min_face_size: int = number("MIN_FACE_SIZE", "60")
+    min_blur: float = number("MIN_BLUR", "45", float)
+    min_brightness: float = number("MIN_BRIGHTNESS", "35", float)
+    max_pose: float = number("MAX_POSE", "48", float)
     tiled: bool = flag("TILED_DETECTION", True)
-    tile_size: int = int(os.getenv("TILE_SIZE", "1000"))
-    tile_overlap: float = float(os.getenv("TILE_OVERLAP", "0.25"))
+    tile_size: int = number("TILE_SIZE", "1000")
+    tile_overlap: float = number("TILE_OVERLAP", "0.25", float)
     upscale: bool = flag("UPSCALE_SMALL_FACES", True)
-    max_pixels: int = int(os.getenv("MAX_IMAGE_PIXELS", "16000000"))
-    max_upload: int = int(os.getenv("MAX_UPLOAD_MB", "8")) * 1024 * 1024
-    max_request: int = int(os.getenv("MAX_REQUEST_MB", "66")) * 1024 * 1024
+    max_pixels: int = number("MAX_IMAGE_PIXELS", "16000000")
+    max_upload: int = number("MAX_UPLOAD_MB", "8") * 1024 * 1024
+    max_request: int = number("MAX_REQUEST_MB", "66") * 1024 * 1024
     minifas_path: str = os.getenv("MINIFAS_PATH", "./models/minifasnet.onnx")
-    minifas_threshold: float = float(os.getenv("MINIFAS_THRESHOLD", ".8"))
-    minifas_scale: float = float(os.getenv("MINIFAS_SCALE", "2.7"))
-    passive_min_size: int = int(os.getenv("PASSIVE_MIN_SIZE", "80"))
+    minifas_threshold: float = number("MINIFAS_THRESHOLD", ".8", float)
+    minifas_scale: float = number("MINIFAS_SCALE", "2.7", float)
+    passive_min_size: int = number("PASSIVE_MIN_SIZE", "80")
     baseline_auto: bool = flag("BASELINE_AUTO_ACCEPT", False)
     private_dir: Path = Path(os.getenv("PRIVATE_DIR", "./private"))
     debug: bool = flag("DEBUG_RECOGNITION", False)
@@ -58,6 +74,13 @@ class Config:
             raise RuntimeError("Invalid detector tile settings")
         if not 1 <= self.jwt_minutes <= 1440:
             raise RuntimeError("JWT_MINUTES must be 1..1440")
+        for name, value in (("MINIFAS_THRESHOLD", self.minifas_threshold),):
+            if not 0 < value < 1:
+                raise RuntimeError(f"{name} must be between 0 and 1")
+        if self.min_face_size < 1 or self.passive_min_size < 1:
+            raise RuntimeError("MIN_FACE_SIZE and PASSIVE_MIN_SIZE must be positive")
+        if self.max_upload > self.max_request:
+            raise RuntimeError("MAX_UPLOAD_MB must not be larger than MAX_REQUEST_MB")
 
 
 settings = Config()

@@ -217,3 +217,11 @@ Use this checklist for manual verification across all three user personas:
 **Verdict:** **READY FOR DOCKERIZATION**
 
 All technical specifications, runtime entry points, volume mounts, environment variable contracts, health check probes, and camera security constraints have been validated and documented in `docs/DOCKER_HANDOFF.md`. The codebase is ready for containerization.
+
+
+## Added after the December review
+
+- [ ] Backend port 8000 is not published when `FORWARDED_ALLOW_IPS=*`.
+- [ ] Two browsers on different machines can log in during the same minute without a 429.
+- [ ] `HEAD /api/health` returns 200 through nginx.
+- [ ] `MAX_UPLOAD_MB` <= `MAX_REQUEST_MB` and `MINIFAS_THRESHOLD` is a fraction.

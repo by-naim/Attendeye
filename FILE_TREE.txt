@@ -96,3 +96,10 @@ attendeye/
 ├── FILE_TREE.txt
 ├── README.md
 └── requirements.txt
+
+Added in the December 2026 review:
+  .editorconfig
+  CHANGELOG.md
+  backend/requirements-dev.txt
+  backend/tests/test_review_hardening.py
+  frontend/tests/review.test.js

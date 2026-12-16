@@ -49,3 +49,13 @@
 24. **How do you address bias and fairness?** Evaluate failures by capture condition and with sufficient, voluntarily collected subgroup evidence where appropriate. Do not infer demographics from faces or claim fairness from a small convenience sample. Always retain a manual alternative.
 
 25. **What would you improve before real deployment?** Larger independent evaluation, robust anti-spoofing, secure camera/transport controls, temporal enrolments, migrations, shared rate limits/locks, retention operations, key rotation and independent security/institutional review. We do not claim these are already solved.
+
+
+## Review questions (December 2026)
+
+**Why did the login limit need a proxy setting?** Behind nginx every request had nginx's IP, so
+10 attempts per minute were shared by everyone. uvicorn now trusts nginx's `X-Forwarded-For`, and
+nginx overwrites that header so a client cannot fake it.
+
+**Why also limit per account?** A per-IP limit does not stop guesses spread over many IPs. Unknown
+emails are limited the same way, so the 429 does not reveal whether an account exists.
