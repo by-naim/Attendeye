@@ -181,3 +181,10 @@ def test_session_times_need_an_offset_and_a_sane_length():
                        ("2026-12-16T09:00:00+06:00", "2026-12-16T22:00:00+06:00")):
         with pytest.raises(ValidationError):
             SessionIn(section_id=1, starts_at=start, ends_at=end)
+
+
+def test_csv_report_escapes_formula_names_end_to_end(client, accounts, db):
+    accounts["student"].name = "=HYPERLINK(\"http://x\")"
+    db.commit()
+    r = client.get(f"/reports/course/{accounts['section'].id}?format=csv", headers=_teacher_headers(accounts))
+    assert "'=HYPERLINK" in r.content.decode("utf-8-sig")
