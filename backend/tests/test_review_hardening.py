@@ -208,3 +208,15 @@ def test_liveness_and_face_size_settings_are_checked():
         _config(minifas_threshold=80).validate()
     with pytest.raises(RuntimeError, match="MIN_FACE_SIZE"):
         _config(min_face_size=0).validate()
+
+
+def test_config_rejects_shared_or_short_secrets():
+    with pytest.raises(RuntimeError):
+        _config(jwt_secret="short").validate()
+    with pytest.raises(RuntimeError):
+        cfg = _config()
+        _config(jwt_secret=cfg.fernet_key + "x" * 0, fernet_key=cfg.fernet_key).validate()
+    with pytest.raises(RuntimeError):
+        _config(allowed_hosts=["*"]).validate()
+    with pytest.raises(RuntimeError):
+        _config(cors_origins=["*"]).validate()
