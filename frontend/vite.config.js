@@ -30,6 +30,17 @@ export default defineConfig(({ mode }) => {
   const https = env.TLS_CERT_FILE && env.TLS_KEY_FILE ? { cert: fs.readFileSync(env.TLS_CERT_FILE), key: fs.readFileSync(env.TLS_KEY_FILE) } : undefined;
   return {
     plugins: [react(), printPortalUrlsPlugin()],
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          react: ['react', 'react-dom', 'react-router-dom'],
+          charts: ['recharts'],
+          qr: ['html5-qrcode', 'qrcode.react'],
+        },
+      },
+    },
+  },
     server: {
       host: env.DEV_HOST || '127.0.0.1',
       port: 5173,
