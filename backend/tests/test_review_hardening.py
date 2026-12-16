@@ -140,3 +140,8 @@ def test_registration_rate_limit(client):
                          json={**body, "student_code": f"S{i}", "email": f"s{i}@pub.test"}).status_code
              for i in range(11)]
     assert codes[-1] == 429 and 429 not in codes[:10]
+
+
+def test_login_email_is_case_insensitive(client, accounts):
+    r = client.post("/auth/login", json={"email": "  Student@Example.INVALID ", "password": "Testing12345!"})
+    assert r.status_code == 200 and r.json()["user"]["role"] == "student"
