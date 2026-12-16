@@ -74,6 +74,8 @@ class Config:
             raise RuntimeError("Invalid detector tile settings")
         if not 1 <= self.jwt_minutes <= 1440:
             raise RuntimeError("JWT_MINUTES must be 1..1440")
+        if self.max_upload > self.max_request:
+            raise RuntimeError("MAX_UPLOAD_MB must not be larger than MAX_REQUEST_MB")
 
 
 settings = Config()

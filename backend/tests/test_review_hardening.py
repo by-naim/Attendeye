@@ -188,3 +188,16 @@ def test_csv_report_escapes_formula_names_end_to_end(client, accounts, db):
     db.commit()
     r = client.get(f"/reports/course/{accounts['section'].id}?format=csv", headers=_teacher_headers(accounts))
     assert "'=HYPERLINK" in r.content.decode("utf-8-sig")
+
+
+def _config(**changes):
+    import dataclasses
+    from cryptography.fernet import Fernet
+    base = config.Config(jwt_secret="j" * 40, fernet_key=Fernet.generate_key().decode())
+    return dataclasses.replace(base, **changes)
+
+
+def test_upload_limit_cannot_exceed_request_limit():
+    _config().validate()
+    with pytest.raises(RuntimeError, match="MAX_UPLOAD_MB"):
+        _config(max_upload=100 * 1024 * 1024, max_request=10 * 1024 * 1024).validate()
