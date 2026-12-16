@@ -237,3 +237,15 @@ def test_successful_logins_do_not_count_toward_the_account_limit(client, account
             auth._attempts.clear()
         assert client.post("/auth/login", json={"email": "student@example.invalid",
                                                 "password": "Testing12345!"}).status_code == 200
+
+
+def test_account_limit_also_counts_unknown_emails(client):
+    from app.routers import auth
+    for i in range(auth.ACCOUNT_LIMIT):
+        with auth._lock:
+            auth._attempts.clear()
+        client.post("/auth/login", json={"email": "ghost@pub.test", "password": f"guess-{i}"})
+    with auth._lock:
+        auth._attempts.clear()
+    r = client.post("/auth/login", json={"email": "ghost@pub.test", "password": "guess"})
+    assert r.status_code == 429  # same answer as a real account: no account enumeration
