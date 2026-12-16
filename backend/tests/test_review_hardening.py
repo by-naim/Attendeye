@@ -64,3 +64,14 @@ def test_health_answers_head(client):
     assert client.head("/health").status_code == 200
     assert client.head("/").status_code == 200
     assert client.get("/health").json()["status"] == "ok"
+
+
+@pytest.mark.parametrize("cell", ["=1+1", " +SUM(A1)", "-2", "@cmd", "\tcalc", "\r=evil"])
+def test_csv_cells_that_start_a_formula_are_escaped(cell):
+    from app.services.reports import safe_cell
+    assert safe_cell(cell) == "'" + cell
+
+
+def test_csv_plain_values_are_untouched():
+    from app.services.reports import safe_cell
+    assert safe_cell("Rahim") == "Rahim" and safe_cell(42) == 42 and safe_cell("") == ""

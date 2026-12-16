@@ -9,9 +9,13 @@ from fastapi import HTTPException
 from fastapi.responses import Response
 
 
+FORMULA_START = ("=", "+", "-", "@", "\t", "\r")
+
+
 def safe_cell(value: object) -> object:
-    # Spreadsheet formula injection protection, including leading control/space characters.
-    if isinstance(value, str) and value.lstrip().startswith(("=", "+", "-", "@")):
+    # Spreadsheet formula injection protection (OWASP CSV injection list), including cells
+    # that begin with a tab or carriage return, which some spreadsheet apps also execute.
+    if isinstance(value, str) and (value.startswith(FORMULA_START) or value.lstrip().startswith(FORMULA_START)):
         return "'" + value
     return value
 
