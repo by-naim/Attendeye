@@ -117,3 +117,7 @@ def test_security_headers_on_every_response(client):
     assert r.headers["X-Content-Type-Options"] == "nosniff"
     assert r.headers["Cache-Control"] == "no-store"
     assert r.headers["Referrer-Policy"] == "no-referrer"
+
+
+def test_unknown_host_header_is_rejected(client):
+    assert client.get("/health", headers={"Host": "evil.example"}).status_code == 400
