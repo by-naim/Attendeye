@@ -19,6 +19,9 @@ services:
       - FERNET_KEY=${FERNET_KEY:?FERNET_KEY must be set}
       - ALLOWED_HOSTS=${ALLOWED_HOSTS:-127.0.0.1,localhost,backend,127.0.0.1:8080,localhost:8080,127.0.0.1:8000,localhost:8000}
       - CORS_ORIGINS=${CORS_ORIGINS:-http://localhost:8080,http://127.0.0.1:8080,http://localhost:5173,http://127.0.0.1:5173}
+      # The backend is reachable only from nginx on this private network (no published port),
+      # so uvicorn may trust nginx's X-Forwarded-For to learn the real client address.
+      - FORWARDED_ALLOW_IPS=${FORWARDED_ALLOW_IPS:-*}
       - OMP_NUM_THREADS=${OMP_NUM_THREADS:-2}
       - OPENBLAS_NUM_THREADS=${OPENBLAS_NUM_THREADS:-2}
       - MKL_NUM_THREADS=${MKL_NUM_THREADS:-2}
