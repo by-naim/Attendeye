@@ -220,3 +220,11 @@ def test_config_rejects_shared_or_short_secrets():
         _config(allowed_hosts=["*"]).validate()
     with pytest.raises(RuntimeError):
         _config(cors_origins=["*"]).validate()
+
+
+def test_rate_limit_answers_carry_a_code(client, accounts):
+    for i in range(10):
+        client.post("/auth/login", json={"email": "student@example.invalid", "password": f"bad-{i}"})
+    r = client.post("/auth/login", json={"email": "student@example.invalid", "password": "bad"})
+    assert r.status_code == 429 and r.json()["detail"]["code"] == "RATE_LIMITED"
+    assert r.headers["Retry-After"] == "60"
