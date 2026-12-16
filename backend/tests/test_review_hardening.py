@@ -58,3 +58,9 @@ def test_forbidden_answers_carry_a_code(client, accounts):
     assert r.status_code == 403
     assert r.json()["detail"] == {"code": "ROLE_NOT_PERMITTED", "message": "Role not permitted"}
     assert r.headers["X-Error-Code"] == "ROLE_NOT_PERMITTED"
+
+
+def test_health_answers_head(client):
+    assert client.head("/health").status_code == 200
+    assert client.head("/").status_code == 200
+    assert client.get("/health").json()["status"] == "ok"

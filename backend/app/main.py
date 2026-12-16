@@ -107,12 +107,12 @@ async def unexpected(request: Request, exc: Exception):
     return JSONResponse({"detail": "Operation failed. Check model setup and server configuration."}, status_code=500)
 
 
-@app.get("/")
+@app.api_route("/", methods=["GET", "HEAD"])
 def root() -> dict:
     return {"status": "ok", "service": "PUB AttendEye API", "docs": "/docs", "health": "/health"}
 
 
-@app.get("/health")
+@app.api_route("/health", methods=["GET", "HEAD"])
 def health() -> dict:
     return {"status": "ok", "service": "PUB AttendEye"}
 
