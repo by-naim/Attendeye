@@ -255,6 +255,16 @@ This verifies and appends the `room` column to `sections` and `class_sessions` w
 | Input | `student@` accepted as an email; empty image files reached the decoder | Domain check; clear 422 |
 | Ops | No HEAD on `/health`; pytest in the production image; one large JS bundle | HEAD; dev requirements; vendor chunks |
 
+### Running the tests
+
+```bash
+cd backend && python -m pip install -r requirements-dev.txt && python -m pytest
+cd ../frontend && npm ci && npm test && npm run build
+```
+
+New checks for the review fixes live in `backend/tests/test_review_hardening.py` and
+`frontend/tests/review.test.js`.
+
 ## Known Limitations
 
 - **Browser Webcam Attestation:** Web browsers grant access to standard video streams via `getUserMedia()`. The system checks active liveness (motion challenges) and passive texture/moire characteristics, but cannot cryptographically attest against hardware-emulated virtual cameras at the OS level.
