@@ -7,3 +7,11 @@ from app import config
 def test_csv_settings_ignore_spaces_and_empty_items(monkeypatch):
     monkeypatch.setenv("CORS_ORIGINS", " http://a.test , http://b.test,, ")
     assert config.csv_list("CORS_ORIGINS", "") == ["http://a.test", "http://b.test"]
+
+
+def test_numeric_setting_errors_name_the_variable(monkeypatch):
+    monkeypatch.setenv("TILE_SIZE", "big")
+    with pytest.raises(RuntimeError, match="TILE_SIZE must be a int"):
+        config.number("TILE_SIZE", "1000")
+    monkeypatch.setenv("MIN_BLUR", "4.5")
+    assert config.number("MIN_BLUR", "45", float) == 4.5
