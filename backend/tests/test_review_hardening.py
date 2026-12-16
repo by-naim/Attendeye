@@ -132,3 +132,11 @@ def test_request_body_over_limit_gets_413(client, monkeypatch):
         assert r.status_code == 413
     finally:
         object.__setattr__(live, "max_request", 66 * 1024 * 1024)
+
+
+def test_registration_rate_limit(client):
+    body = {"name": "N", "department": "CSE", "password": "Testing12345!"}
+    codes = [client.post("/auth/register/student",
+                         json={**body, "student_code": f"S{i}", "email": f"s{i}@pub.test"}).status_code
+             for i in range(11)]
+    assert codes[-1] == 429 and 429 not in codes[:10]
